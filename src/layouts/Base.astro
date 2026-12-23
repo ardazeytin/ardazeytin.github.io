@@ -1,0 +1,155 @@
+---
+import '@fontsource-variable/sofia-sans/index.css';
+import '@fontsource-variable/sofia-sans-extra-condensed/index.css';
+import '../styles/global.css';
+import { langOf, otherPath, paths, texts } from '../i18n';
+import Address from '../components/Address.astro';
+import { linkedin, place, terms, title as jobTitle } from '../data/career';
+
+interface Props { title?: string; description: string; image?: string; current?: 'work' | 'cv'; noindex?: boolean; }
+const { title, description, image: given, current, noindex } = Astro.props;
+const t = texts(Astro.currentLocale), to = paths(Astro.currentLocale), lang = langOf(Astro.currentLocale), other = lang === 'tr' ? 'en' : 'tr';
+const fullTitle = title ? `${title} | Arda Zeytin` : t('Arda Zeytin | Unity engineer for mobile, AR and VR', 'Arda Zeytin | Mobil, AR ve VR için Unity mühendisi');
+const image = given ?? t('/social.jpg', '/social-tr.jpg');
+// The missing-page view exists once, so its switch leads to the home page.
+const path = noindex ? '/' : Astro.url.pathname, twin = otherPath(path);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Arda Zeytin', jobTitle, url: Astro.site?.href, sameAs: [linkedin] };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#17191c" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {!noindex && <><link rel="alternate" hreflang={lang} href={canonical} /><link rel="alternate" hreflang={other} href={new URL(twin, Astro.site)} /><link rel="alternate" hreflang="x-default" href={new URL(lang === 'en' ? path : twin, Astro.site)} /></>}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t('en_US', 'tr_TR')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('Skip to content', 'İçeriğe geç')}</a>
+    <header class="top">
+      <a class="name" href={to('/')}>Arda Zeytin</a>
+      <nav aria-label={t('Main', 'Ana menü')}>
+        <a href={to('/work/')} aria-current={current === 'work' ? 'page' : undefined}>{t('Work', 'Projeler')}</a>
+        <a href={to('/cv/')} aria-current={current === 'cv' ? 'page' : undefined}>CV</a>
+        <a href="#contact">{t('Contact', 'İletişim')}</a>
+        <a class="lang" href={twin} hreflang={other} lang={other} aria-label={t('Türkçe', 'English')}>{other.toUpperCase()}</a>
+        <button type="button" class="motion" data-motion-toggle data-pause={t('Pause motion', 'Hareketi durdur')} data-play={t('Play motion', 'Hareketi başlat')} hidden><span class="bars" aria-hidden="true"></span><span class="label">{t('Pause motion', 'Hareketi durdur')}</span></button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <div class="sea" data-blocks="sea" aria-hidden="true"></div>
+      <div class="wrap">
+        <h2>{t('Have a mobile, AR or VR project?', 'Mobil, AR veya VR projeniz mi var?')}</h2>
+        <div class="reach">
+          <p>{t('Tell me what you are making, which devices it runs on and when you need it.', 'Ne yaptığınızı, hangi cihazlarda çalışacağını ve ne zaman ihtiyacınız olduğunu yazın.')}</p>
+          <form data-contact data-subject={t('Project enquiry from {name}', '{name} – proje hakkında')} data-done={t('Your email app should open with this message, ready to send. If it does not, write to the address below.', 'Mesajınız e-posta uygulamanızda gönderilmeye hazır açılmalı. Açılmazsa aşağıdaki adrese yazın.')} hidden>
+            <label for="from">{t('Your name', 'Adınız')}</label>
+            <input id="from" name="name" autocomplete="name" maxlength="80" required />
+            <label for="about">{t('Your project', 'Projeniz')}</label>
+            <textarea id="about" name="message" rows="5" maxlength="1500" required></textarea>
+            <button type="submit" class="send">{t('Continue in your email app', 'E-posta uygulamasında devam et')}</button>
+            <p role="status"></p>
+          </form>
+        </div>
+        <p class="direct"><Address /></p>
+        <dl class="terms">{terms.map((term) => term[lang]).map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <p class="end"><span>Arda Zeytin, {place}</span><a href={linkedin}>LinkedIn</a></p>
+      </div>
+    </footer>
+    <script>
+      import { address, reveal } from '../scripts/address';
+      import { moving, setMotion } from '../scripts/motion';
+
+      const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!;
+      const label = () => {
+        toggle.querySelector('.label')!.textContent = moving() ? toggle.dataset.pause! : toggle.dataset.play!;
+        toggle.classList.toggle('paused', !moving());
+      };
+      toggle.hidden = false;
+      label();
+      toggle.addEventListener('click', () => { setMotion(!moving()); label(); });
+
+      const form = document.querySelector<HTMLFormElement>('[data-contact]')!;
+      form.hidden = false;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const field = (name: string) => String(new FormData(form).get(name)).trim();
+        const subject = encodeURIComponent(form.dataset.subject!.replace('{name}', () => field('name'))), body = encodeURIComponent(`${field('message')}\n\n${field('name')}`);
+        location.href = `mailto:${address()}?subject=${subject}&body=${body}`;
+        // Without an email app nothing opens, so the address appears as well.
+        reveal(document.querySelector('.direct')!);
+        form.querySelector('[role=status]')!.textContent = form.dataset.done!;
+      });
+
+      async function start() {
+        if (document.querySelector('[data-stage]:not([data-settled])')) await new Promise((done) => addEventListener('stage-settled', done, { once: true }));
+        try {
+          const { startBlocks } = await import('../scripts/blocks');
+          startBlocks([...document.querySelectorAll<HTMLElement>('[data-blocks]')]);
+        } catch (error) {
+          /* No WebGL: the plain pictures stay in place. */
+          document.documentElement.classList.add('flat');
+          console.info('3D blocks unavailable', error);
+        }
+      }
+      if (document.readyState === 'complete') void start();
+      else addEventListener('load', () => void start(), { once: true });
+    </script>
+  </body>
+</html>
+<style>
+  .top { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem var(--gutter); }
+  .top { pointer-events: none; }
+  .top a { pointer-events: auto; text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .name { font: 760 1.85rem/1 var(--tall); white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: clamp(.8rem, 2.4vw, 2.25rem); font-weight: 600; }
+  nav a { box-shadow: inset 0 0 0 transparent; }
+  nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--signal); text-underline-offset: .4em; }
+  .motion { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; pointer-events: auto; }
+  .motion[hidden] { display: none; }
+  .bars { width: .8rem; height: .95rem; border-inline: .26rem solid currentColor; }
+  .motion.paused .bars { width: 0; height: 0; border: .5rem solid transparent; border-left: .85rem solid currentColor; border-right: 0; }
+  .motion:hover { color: var(--signal); }
+  .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  footer { color: var(--ink); background: linear-gradient(transparent clamp(12rem, 26vw, 26rem), var(--signal) 0); padding-bottom: 1.5rem; }
+  footer .wrap { padding-top: clamp(1rem, 2vw, 2rem); }
+  .sea { position: relative; height: calc(clamp(12rem, 26vw, 26rem) + 1px); }
+  footer :focus-visible { outline-color: var(--ink); box-shadow: none; }
+  :global(.flat) .sea { height: clamp(12rem, 26vw, 26rem); }
+  footer h2 { font-size: clamp(3.6rem, 10.4vw, 12.5rem); }
+  .reach { display: grid; grid-template-columns: 4fr 8fr; gap: 1.5rem 3rem; align-items: start; margin-top: clamp(2rem, 4vw, 4rem); }
+  .reach p { max-width: 30ch; font-size: 1.25rem; line-height: 1.4; }
+  form { display: grid; gap: .4rem; justify-items: start; }
+  form[hidden] { display: none; }
+  label { font-weight: 700; }
+  input, textarea { width: 100%; padding: .7rem .9rem; margin-bottom: .8rem; font: inherit; font-size: 1.2rem; color: var(--text); background: var(--ink); border: 0; border-radius: .4rem; color-scheme: dark; }
+  textarea { resize: vertical; }
+  .send { min-height: 3.1rem; padding: .6rem 1.35rem; border-radius: .4rem; font-weight: 700; background: var(--ink); color: var(--text); }
+  .send:hover { background: var(--text); color: var(--ink); }
+  form p:empty { display: none; }
+  .reach form p { max-width: 48ch; font-size: 1.1rem; margin-top: .6rem; }
+  .direct { margin-top: 1.5rem; font-size: 1.2rem; font-weight: 600; padding-left: calc((100% - 3rem) / 3 + 3rem); }
+  .terms { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.25rem 2rem; margin-top: clamp(2.5rem, 5vw, 5rem); padding-top: 1.25rem; border-top: 2px solid var(--ink); }
+  .terms dt { line-height: 1.3; } .terms dd { font-weight: 700; font-size: 1.25rem; line-height: 1.35; }
+  .end { display: flex; justify-content: space-between; margin-top: clamp(3.5rem, 7vw, 7rem); font-weight: 600; }
+  @media (max-width: 30rem) { .top { gap: .5rem; padding-right: .3rem; } .name { font-size: 1.6rem; } nav { gap: .75rem; font-size: 1rem; } nav a { min-width: 1.6rem; justify-content: center; } .motion { margin-left: -.5rem; } }
+  @media (max-width: 22rem) { .top { padding-left: .75rem; gap: .25rem; } .name { font-size: 1.35rem; } nav { gap: .5rem; font-size: .95rem; } .motion { width: 2.25rem; } }
+  @media (max-width: 52rem) { .reach { grid-template-columns: 1fr; } .direct { padding-left: 0; } .terms { grid-template-columns: 1fr 1fr; } }
+  @media print { .top, footer, .skip { display: none; } }
+</style>

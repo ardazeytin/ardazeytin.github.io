@@ -1,0 +1,18 @@
+---
+/** A project's main picture: a view you can look into, or a phone running it. The plain picture stays if 3D is unavailable. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; alt?: string; autoplay?: boolean; eager?: boolean; sizes?: string }
+const { project: { data }, alt = '', autoplay, eager, sizes = '(max-width: 52rem) 95vw, 60vw' } = Astro.props;
+---
+<div class:list={['look', data.device]} style={`--tint:${data.tint}`} data-blocks={data.device === 'screen' ? 'window' : data.device} data-name={data.media} data-focus={data.focus} data-moving={data.moving || undefined} data-autoplay={autoplay || undefined}>
+  <Image src={data.cover} alt={alt} widths={[480, 800, 1280]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} style={`object-position:${data.focus}% 50%`} />
+</div>
+<style>
+  .look { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: .5rem; background: var(--room-hi); }
+  .phone { background: radial-gradient(75% 60% at 50% 45%, color-mix(in srgb, var(--tint) 62%, var(--room-hi)), color-mix(in srgb, var(--tint) 12%, var(--room-hi))); }
+  .ar { background: radial-gradient(80% 85% at 50% 42%, #7d93a6, #3d4750 62%, #2a3036); }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .phone img { object-fit: contain; padding: 6%; transition: opacity .3s; }
+  .live img { opacity: 0; }
+</style>

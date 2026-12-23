@@ -1,0 +1,53 @@
+:root {
+  --room: #17191c;
+  --room-hi: #24282c;
+  --text: #eef1f2;
+  --soft: #aab3b8;
+  --line: #ffffff2b;
+  --ink: #131518;
+  --signal: #ff5b1e;
+  --gutter: clamp(1.1rem, 2.6vw, 2.75rem);
+  --gap: clamp(5rem, 10vw, 9.5rem);
+  --tall: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --out: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--room); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); font: 400 1.125rem/1.55 'Sofia Sans Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+/* On body this would apply to the window instead, and loose blocks would still widen the page. */
+main, footer { overflow-x: clip; }
+img, video, canvas { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; }
+h1, h2, h3, .tall { font-family: var(--tall); font-weight: 720; line-height: .88; letter-spacing: -.012em; text-wrap: balance; }
+/* Turkish capitals carry dots and cedillas, which need room between lines. */
+:lang(tr):is(h1, h2, h3, .tall), :lang(tr) :is(h1, h2, h3, .tall) { line-height: 1; }
+h1 { font-size: clamp(4rem, 11.2vw, 13rem); }
+h2 { font-size: clamp(3rem, 6.4vw, 7rem); }
+h3 { font-size: clamp(1.9rem, 2.5vw, 2.6rem); line-height: .95; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--signal); color: var(--ink); }
+
+/* Canvases of the shared block renderer sit over their element and never take the pointer. */
+[data-blocks] > canvas { position: absolute; max-width: none; pointer-events: none; }
+
+.wrap { padding-inline: var(--gutter); max-width: 112rem; margin-inline: auto; }
+.section { padding-block: var(--gap); }
+.soft { color: var(--soft); }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 50; background: var(--text); color: var(--ink); padding: .75rem 1rem; }
+.skip:focus { top: 1rem; }
+.button { display: inline-flex; align-items: center; min-height: 3.1rem; padding: .6rem 1.35rem; border-radius: .4rem; background: var(--signal); color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+.button:hover { background: var(--text); }
+.button.quiet { background: none; color: var(--text); box-shadow: inset 0 0 0 2px #ffffff70; }
+.button.quiet:hover { background: var(--text); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  @view-transition { navigation: none; }
+}

@@ -1,0 +1,36 @@
+---
+/** Two pictures of the same view with a line to drag between them. */
+import { texts } from '../i18n';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+type Props = NonNullable<CollectionEntry<'projects'>['data']['compare']>;
+const { before, after, alt, afterAlt, caption } = Astro.props;
+const t = texts(Astro.currentLocale);
+---
+<figure>
+  <div class="pair" data-compare style="--at:50%">
+    <Image src={before} alt={alt} widths={[800, 1600]} sizes="95vw" loading="lazy" />
+    <Image src={after} alt={afterAlt} widths={[800, 1600]} sizes="95vw" loading="lazy" class="after" />
+    <input type="range" min="0" max="100" value="50" aria-label={t('Move the line between the two pictures', 'İki resim arasındaki çizgiyi kaydır')} />
+    <span class="line" aria-hidden="true"></span>
+  </div>
+  <figcaption class="soft">{caption}</figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((pair) => {
+    const range = pair.querySelector('input')!;
+    const move = () => pair.style.setProperty('--at', `${range.value}%`);
+    range.addEventListener('input', move);
+    move();
+  });
+</script>
+<style>
+  .pair { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .5rem; background: var(--room-hi); }
+  .pair img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .after { clip-path: inset(0 0 0 var(--at)); }
+  input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .line { position: absolute; top: 0; bottom: 0; left: var(--at); width: 3px; margin-left: -1.5px; background: var(--signal); pointer-events: none; }
+  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 1.5rem; height: 3rem; border-radius: .35rem; background: var(--signal); transform: translate(-50%, -50%); }
+  input:focus-visible + .line { outline: 3px solid var(--text); outline-offset: 2px; }
+  figcaption { margin-top: .6rem; }
+</style>

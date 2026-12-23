@@ -1,5 +1,10 @@
 .DS_Store
-assets/img/.DS_Store
-assets/img/.DS_Store
-assets/img/projects/.DS_Store
-assets/img/.DS_Store
+node_modules/
+dist/
+.astro/
+test-results/
+.claude/
+# Full-quality studio originals: keep a backup, they are not in this repository
+media-source/dreal/
+media-source/fitxr/
+media-source/glitch/

@@ -1,0 +1,35 @@
+---
+import { paths } from '../i18n';
+import Look from './Look.astro';
+import type { CollectionEntry } from 'astro:content';
+interface Props { projects: CollectionEntry<'projects'>[]; /** Heading level of the titles, to follow the heading above the list. */ heading?: 'h2' | 'h3' }
+const { projects, heading: Heading = 'h3' } = Astro.props;
+const to = paths(Astro.currentLocale);
+---
+<ul class="mosaic">
+  {projects.map((project, i) => { const { id, data } = project; return (
+    <li data-kinds={data.kinds.join(' ')}>
+      <a href={to(`/work/${id}/`)}>
+        <div class="tile"><Look project={project} eager={i < 2} /></div>
+        <Heading class="title">{data.title}</Heading>
+        <p>{data.line}</p>
+      </a>
+    </li>
+  ); })}
+</ul>
+<style>
+  .mosaic { list-style: none; display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2.5rem, 4vw, 4.5rem) clamp(1rem, 1.6vw, 1.75rem); }
+  li { grid-column: span 6; }
+  /* Rows of twelve columns, with the narrow places taken by phones. */
+  li:nth-child(12n + 1), li:nth-child(12n + 4), li:nth-child(12n + 8) { grid-column: span 8; }
+  li:nth-child(12n + 2), li:nth-child(12n + 3), li:nth-child(12n + 7) { grid-column: span 4; }
+  li:nth-child(12n + 9), li:nth-child(12n + 10), li:nth-child(12n + 11) { grid-column: span 4; }
+  .mosaic:has(li[hidden]) li { grid-column: span 6; }
+  li[hidden] { display: none; }
+  a { display: block; text-decoration: none; }
+  .tile { height: clamp(17rem, 37vw, 42rem); }
+  .title { margin-top: 1.1rem; font-size: clamp(1.9rem, 2.5vw, 2.6rem); line-height: .95; }
+  a:hover .title { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--signal); text-underline-offset: .12em; }
+  p { margin-top: .2rem; color: var(--soft); }
+  @media (max-width: 52rem) { li:nth-child(n), .mosaic:has(li[hidden]) li { grid-column: 1 / -1; } .tile { height: 62vw; } .tile:has(:global(.phone)) { height: 105vw; } }
+</style>

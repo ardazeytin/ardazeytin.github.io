@@ -1,0 +1,10 @@
+---
+import { texts } from '../i18n';
+interface Props { film: string; poster: string; title: string }
+const { film, poster, title } = Astro.props;
+const t = texts(Astro.currentLocale);
+---
+<video controls preload="none" playsinline poster={poster} aria-label={t(`${title} film`, `${title} filmi`)}>
+  <source src={`/media/film/${film}.mp4`} type="video/mp4" />
+</video>
+<style>video { width: 100%; aspect-ratio: 16 / 9; border-radius: .4rem; background: #000; }</style>

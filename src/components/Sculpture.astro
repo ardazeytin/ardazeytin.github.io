@@ -1,0 +1,5 @@
+---
+interface Props { name: 'headset' | 'gauge' }
+---
+<div class="sculpture" data-blocks="sculpture" data-name={Astro.props.name} aria-hidden="true"></div>
+<style>.sculpture { position: relative; width: 100%; height: 100%; }</style>

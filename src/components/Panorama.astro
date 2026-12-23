@@ -1,0 +1,27 @@
+---
+/** A 360° photograph to look around in. Without 3D it stays a flat, unrolled picture. */
+import { texts } from '../i18n';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+type Props = CollectionEntry<'projects'>['data']['panoramas'][number];
+const { src, file, alt, caption, turn, tilt } = Astro.props;
+const t = texts(Astro.currentLocale);
+---
+<figure>
+  <div class="round" data-blocks="panorama" data-name={`/media/window/${file}.jpg`} data-turn={turn} data-tilt={tilt} tabindex="0" role="group" aria-label={t(`360° view: ${alt} Use the arrow keys to look around.`, `360° görünüm: ${alt} Etrafa bakmak için ok tuşlarını kullanın.`)}>
+    <Image src={src} alt={alt} widths={[800, 1600]} sizes="95vw" loading="lazy" />
+    <span class="tip" aria-hidden="true">{t('Drag to look around', 'Etrafa bakmak için sürükleyin')}</span>
+  </div>
+  <figcaption class="soft">{caption}</figcaption>
+</figure>
+<style>
+  .round { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: .5rem; background: var(--room-hi); touch-action: pan-y; user-select: none; }
+  .round img { width: 100%; height: 100%; object-fit: cover; }
+  .live { cursor: grab; }
+  .live:active { cursor: grabbing; }
+  .live img { opacity: 0; }
+  .tip { display: none; position: absolute; z-index: 1; left: 1rem; bottom: 1rem; padding: .45rem .8rem; border-radius: .35rem; background: var(--room); font-weight: 600; pointer-events: none; }
+  .live .tip { display: block; }
+  figcaption { margin-top: .6rem; }
+  @media (max-width: 52rem) { .round { aspect-ratio: 4 / 5; } }
+</style>

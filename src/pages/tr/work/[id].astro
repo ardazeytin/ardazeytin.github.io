@@ -1,0 +1,11 @@
+---
+import Project from '../../../views/Project.astro';
+import { getProjects, type Project as Entry } from '../../../projects';
+
+export async function getStaticPaths() {
+  const all = await getProjects('tr');
+  return all.map((project, i) => ({ params: { id: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
+}
+interface Props { project: Entry; next: Entry }
+---
+<Project {...Astro.props} />

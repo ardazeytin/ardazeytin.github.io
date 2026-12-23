@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Sculpture from '../components/Sculpture.astro';
+---
+<Base title="Page not found" description="This page does not exist." noindex>
+  <section class="wrap"><div class="model"><Sculpture name="headset" /></div><h1>There’s nothing in this scene.</h1><p>The page may have moved. The projects are all still here.</p><a class="button" href="/work/">See the work</a> <a class="button quiet" href="/tr/work/" lang="tr">Türkçe: Projeler</a></section>
+</Base>
+<style>section { min-height: 75svh; display: grid; align-content: center; justify-items: start; gap: 1.5rem; padding-top: 6rem; } .model { width: min(30rem, 90%); height: 18rem; }</style>

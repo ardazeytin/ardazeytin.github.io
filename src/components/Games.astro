@@ -1,0 +1,34 @@
+---
+/** Several games of one studio, each running on its own phone. */
+import { texts } from '../i18n';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { games: CollectionEntry<'projects'>['data']['games'] }
+const t = texts(Astro.currentLocale);
+---
+<ul>
+  {Astro.props.games.map(({ title, line, released, href, media, cover, tint, shots }) => (
+    <li>
+      <div class="stand" style={`--tint:${tint}`} data-blocks="phone" data-name={media}>
+        <Image src={cover} alt={t(`${title} running on a phone`, `Telefonda çalışan ${title}`)} widths={[270, 540]} sizes="(max-width: 52rem) 60vw, 25vw" loading="lazy" />
+      </div>
+      {shots.length > 0 && <div class="shots">{shots.map((shot) => <Image src={shot} alt="" widths={[300, 600]} sizes="(max-width: 52rem) 30vw, 13vw" loading="lazy" />)}</div>}
+      <h2>{title}</h2>
+      <p>{line}</p>
+      <p class="soft">{t('First released', 'İlk sürüm:')} {released}. <a href={href} aria-label={t(`${title} on the App Store`, `App Store’da ${title}`)}>App Store</a></p>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(2.5rem, 4vw, 4.5rem) clamp(1rem, 1.6vw, 1.75rem); }
+  li { grid-column: span 2; }
+  li:nth-child(5n + 1), li:nth-child(5n + 2) { grid-column: span 3; }
+  .stand { position: relative; height: clamp(26rem, 40vw, 44rem); overflow: hidden; border-radius: .5rem; background: radial-gradient(75% 60% at 50% 45%, color-mix(in srgb, var(--tint) 62%, var(--room-hi)), color-mix(in srgb, var(--tint) 12%, var(--room-hi))); }
+  .stand img { width: 100%; height: 100%; object-fit: contain; padding: 6%; transition: opacity .3s; }
+  .stand.live img { opacity: 0; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .5rem; }
+  .shots img { display: block; width: 100%; height: auto; border-radius: .4rem; }
+  h2 { margin-top: 1.1rem; font-size: clamp(2.2rem, 3vw, 3.2rem); line-height: .95; }
+  p { margin-top: .4rem; max-width: 40ch; }
+  @media (max-width: 52rem) { li:nth-child(n) { grid-column: 1 / -1; } .stand { height: 105vw; } }
+</style>

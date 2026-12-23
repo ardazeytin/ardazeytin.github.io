@@ -1,0 +1,58 @@
+---
+import { langOf, paths, texts } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import Address from '../components/Address.astro';
+import Elapsed from '../components/Elapsed.astro';
+import { career, earlier, linkedin, firstJob, place, title, titleInText } from '../data/career';
+import { lengthOf, period, yearsSince } from '../data/time';
+const t = texts(Astro.currentLocale), to = paths(Astro.currentLocale), lang = langOf(Astro.currentLocale);
+const Title = titleInText[0].toUpperCase() + titleInText.slice(1);
+---
+<Base title="CV" description={t(`CV of Arda Zeytin, ${titleInText} with more than ${yearsSince(firstJob)} years of experience in VR, AR and mobile.`, `VR, AR ve mobilde ${yearsSince(firstJob)} yılı aşkın deneyime sahip ${title} Arda Zeytin’in CV’si.`)} current="cv">
+  <div class="wrap cv">
+    <header>
+      <div class="intro">
+      <h1>Arda Zeytin</h1>
+      <p class="lead">{lang === 'tr' ? <>VR, AR ve mobil için oyun ve gerçek zamanlı uygulamalarda <Elapsed since={firstJob} as="years" /> yılı aşkın deneyime sahip {title}. Oynanış sistemleri, performans, platformlar arası mimari ve üretim süreçleri üzerinde çalışıyorum.</> : <>{Title} with more than <Elapsed since={firstJob} as="years" /> years of experience in games and real-time applications for VR, AR and mobile. I work on gameplay systems, performance, cross-platform architecture and production pipelines.</>}</p>
+      <p class="contact"><span><Address /></span><a href={linkedin}>LinkedIn</a><span>{place}</span></p>
+      <button class="button" type="button" data-print>{t('Print or save as PDF', 'Yazdır veya PDF olarak kaydet')}</button>
+      </div>
+      <div class="me"><Portrait eager /></div>
+    </header>
+    <section><h2>{t('Experience', 'Deneyim')}</h2><div>
+      {career.map((job) => <article><h3>{t(job.role, job.roleTr ?? job.role)}, {job.place}</h3><p class="soft">{period(job.start, job.end, lang)}{job.start !== job.end && <> ({job.end ? lengthOf(job.start, job.end, lang) : <Elapsed since={job.start} as="length" />})</>}{job.contract && t(', contract', ', sözleşmeli')}</p><p>{t(job.text, job.tr)}</p></article>)}
+    </div></section>
+    <section><h2>{t('Earlier', 'Öncesi')}</h2><div>
+      {earlier.map((job) => <article><h3>{t(job.role, job.roleTr ?? job.role)}, {job.place}</h3><p class="soft">{period(job.start, job.end, lang)}{job.start !== job.end && <> ({job.end ? lengthOf(job.start, job.end, lang) : <Elapsed since={job.start} as="length" />})</>}{job.contract && t(', contract', ', sözleşmeli')}</p><p>{t(job.text, job.tr)}</p></article>)}
+    </div></section>
+    <section><h2>{t('Education', 'Eğitim')}</h2><div><article><h3>{t('BSc Software Engineering, minor in Game Development', 'Yazılım Mühendisliği lisans, Oyun Geliştirme yan dal')}</h3><p class="soft">{t('Izmir University of Economics', 'İzmir Ekonomi Üniversitesi')}, 2013 – 2018</p></article>
+      <article><h3>{t('Certificates', 'Sertifikalar')}</h3><p>Microsoft Summer School, 2016. Global Game Jam, 2016 – 2018.</p></article></div></section>
+    <section><h2>{t('Skills', 'Yetkinlikler')}</h2><div><p>{t('Unity and C#, VR and AR, 2D and 3D game development, performance optimisation, cross-platform development, multiplayer.', 'Unity ve C#, VR ve AR, 2D ve 3D oyun geliştirme, performans optimizasyonu, platformlar arası geliştirme, çok oyunculu sistemler.')}</p><p class="soft">{t('References available on request. Recommendations are on', 'Referanslar istek üzerine paylaşılır. Tavsiye yazıları burada:')} <a href={`${linkedin}details/recommendations/`}>LinkedIn</a>.</p></div></section>
+  </div>
+</Base>
+<script>
+  import { reveal } from '../scripts/address';
+  document.querySelector('[data-print]')!.addEventListener('click', () => print());
+  // A printed CV needs the address on it.
+  addEventListener('beforeprint', () => reveal(document.querySelector('.contact')!));
+</script>
+<style>
+  .cv { padding-top: clamp(6rem, 9vw, 9rem); padding-bottom: var(--gap); }
+  header { display: grid; grid-template-columns: 8fr 4fr; gap: 2rem 3rem; align-items: center; }
+  .me { aspect-ratio: 1; }
+  .lead { margin-top: 1.5rem; font-size: 1.4rem; line-height: 1.4; max-width: 52ch; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-block: 1.5rem 2rem; }
+  section { display: grid; grid-template-columns: 4fr 8fr; gap: 1.5rem 3rem; border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 3.5rem; }
+  section h2 { font-size: clamp(2.6rem, 4.4vw, 4.75rem); }
+  section > div { display: grid; gap: 2.25rem; max-width: 64ch; }
+  article h3 { font-size: 2rem; }
+  article p { margin-top: .35rem; }
+  @media (max-width: 52rem) { section, header { grid-template-columns: 1fr; } .me { width: 75%; } }
+  @media print {
+    :global(html), :global(body) { background: #fff; color: #111; font-size: 10pt; }
+    .cv { padding: 0; } .me { display: none; } header { display: block; } .soft { color: #444; } [data-print] { display: none; }
+    h1 { font-size: 24pt; } .lead { font-size: 11pt; } section { margin-top: 14pt; padding-top: 8pt; border-color: #bbb; }
+    section h2, article h3 { font-size: 14pt; } section > div { gap: 9pt; } article { break-inside: avoid; }
+  }
+</style>

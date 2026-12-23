@@ -1,0 +1,62 @@
+---
+import { langOf, paths, texts } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Sculpture from '../components/Sculpture.astro';
+const t = texts(Astro.currentLocale), to = paths(Astro.currentLocale), lang = langOf(Astro.currentLocale);
+const rates = [[72, '13.9'], [90, '11.1'], [120, '8.3']];
+const steps = t([
+  ['Measure on the device', 'The Editor on a fast computer says little about a phone or a headset. I profile a development build on the slowest device the project supports, in the heaviest scene, and write the numbers down before changing anything.'],
+  ['Find which side is late', 'A frame waits for the slower of the processor and the graphics chip. If a much lower render resolution makes the game faster, the graphics chip is the limit. If nothing changes, the time is going into scripts, physics, animation or draw calls.'],
+  ['Fix the largest cost first', 'On the processor that often means fewer draw calls, pooled objects, no memory allocated during play and less work in Update. On the graphics chip it often means less overdraw and transparency, simpler shaders, baked light and compressed textures. In VR, single-pass rendering and foveated rendering help too.'],
+  ['Change one thing, measure again', 'Every change is compared with the first numbers on the same device and scene. One that brings nothing is taken out, so the project does not collect complexity it has no use for.'],
+  ['Check it when it is hot', 'Mobile chips slow down as they warm up. A game that is smooth for two minutes can stutter after twenty, so the last test is a long session.'],
+  ['Keep it fast', 'A budget for each scene and an automated check on builds catch the next slow frame before players do.'],
+], [
+  ['Cihazda ölç', 'Hızlı bir bilgisayardaki Editor, telefon veya başlık hakkında pek bir şey söylemez. Desteklenen en yavaş cihazda, en ağır sahnede bir geliştirme derlemesinin profilini çıkarır, hiçbir şeyi değiştirmeden önce sayıları not ederim.'],
+  ['Hangi tarafın geç kaldığını bul', 'Bir kare, işlemci ile grafik çipinden yavaş olanı bekler. Çözünürlüğü çok düşürmek oyunu hızlandırıyorsa sınır grafik çipidir. Hiçbir şey değişmiyorsa zaman kodda, fizikte, animasyonda veya çizim çağrılarında harcanıyordur.'],
+  ['Önce en büyük maliyeti düzelt', 'İşlemci tarafında bu genellikle daha az çizim çağrısı, havuzlanan nesneler, oyun sırasında bellek ayırmamak ve Update içinde daha az iş demektir. Grafik tarafında ise daha az üst üste çizim ve saydamlık, daha basit shader’lar, önceden hesaplanmış ışık ve sıkıştırılmış dokular. VR’da tek geçişli çizim ve foveated rendering de yardımcı olur.'],
+  ['Tek bir şeyi değiştir, yeniden ölç', 'Her değişikliği aynı cihaz ve aynı sahnede ilk sayılarla karşılaştırırım. İşe yaramayanı geri alırım; böylece projede gereksiz karmaşıklık birikmez.'],
+  ['Isındığında da kontrol et', 'Mobil çipler ısındıkça yavaşlar. İki dakika akıcı çalışan bir oyun yirmi dakika sonra takılabilir. Bu yüzden son test uzun bir oturumdur.'],
+  ['Hızlı kalmasını sağla', 'Her sahne için bir bütçe ve derlemelerde otomatik bir kontrol, bir sonraki yavaş kareyi oyunculardan önce yakalar.'],
+]);
+---
+<Base title={t('Unity performance on phones and headsets', 'Telefon ve başlıklarda Unity performansı')} description={t('How Unity engineer Arda Zeytin finds and fixes slow frames in games for phones and standalone VR headsets.', 'Unity mühendisi Arda Zeytin, telefon ve bağımsız VR başlığı oyunlarındaki yavaş kareleri nasıl bulup düzeltiyor.')}>
+  <article class="wrap page">
+    <header>
+      <div><h1>{t('How I fix a slow frame', 'Yavaş bir kareyi nasıl düzeltiyorum')}</h1><p class="lead">{t('My way of making a Unity game run smoothly on a phone or a standalone headset. It is a general method, not the story of one project.', 'Bir Unity oyununu telefonda veya bağımsız bir başlıkta akıcı çalıştırma yöntemim. Tek bir projenin hikâyesi değil, genel bir yöntem.')}</p></div>
+      <div class="model"><Sculpture name="gauge" /></div>
+    </header>
+    <section>
+      <h2>{t('The time there is', 'Eldeki süre')}</h2>
+      <div><p>{t('A headset has to finish every frame on time, or the world judders as you turn your head. All game code, physics and drawing share this budget:', 'Bir başlık her kareyi zamanında bitirmek zorundadır; yoksa başınızı çevirdiğinizde dünya titrer. Oyun kodu, fizik ve çizim bu süreyi paylaşır:')}</p>
+        <dl>{rates.map(([hz, ms]) => <div><dt>{t(`${hz} frames per second`, `saniyede ${hz} kare`)}</dt><dd class="tall">{t(String(ms), String(ms).replace('.', ','))} ms</dd></div>)}</dl></div>
+    </section>
+    <section>
+      <h2>{t('The method', 'Yöntem')}</h2>
+      <ol>{steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+    </section>
+    <section>
+      <h2>{t('Performance work so far', 'Bugüne kadarki performans çalışmalarım')}</h2>
+      <div><p>{lang === 'tr' ? <><a href="/tr/work/fitxr/">FitXR</a>’da ilk Quest’ten Quest 3S ve Pico 4’e kadar altı başlıkta performansı iyileştirdim. Playops’ta gerçek cihaz testleri ve performans dahil sürüm ve kalite süreçlerini yönetiyorum.</> : <>At <a href="/work/fitxr/">FitXR</a> I improved performance on six headsets, from the first Quest to Quest 3S and Pico 4. At Playops I lead release and quality practices, including testing on real devices and performance.</>}</p></div>
+    </section>
+  </article>
+</Base>
+<style>
+  .page { padding-top: clamp(6rem, 9vw, 9rem); padding-bottom: var(--gap); }
+  header { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem 3rem; align-items: center; }
+  h1 { font-size: clamp(4rem, 9vw, 10.5rem); }
+  .lead { margin-top: 1.5rem; font-size: 1.4rem; line-height: 1.4; max-width: 44ch; }
+  .model { height: clamp(16rem, 28vw, 30rem); }
+  :global(.flat) .model { display: none; }
+  section { display: grid; grid-template-columns: 4fr 8fr; gap: 1.5rem 3rem; border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 3.5rem; font-size: 1.25rem; }
+  section h2 { font-size: clamp(2.6rem, 4.4vw, 4.75rem); }
+  section p { max-width: 60ch; }
+  dl { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+  dl div { display: flex; flex-direction: column-reverse; }
+  dt { color: var(--soft); }
+  dd { font-size: clamp(3rem, 5vw, 5.5rem); color: var(--signal); }
+  ol { list-style: none; display: grid; gap: 2.5rem; }
+  li h3 { font-size: 2.2rem; }
+  li p { margin-top: .5rem; }
+  @media (max-width: 52rem) { header, section { grid-template-columns: 1fr; } }
+</style>

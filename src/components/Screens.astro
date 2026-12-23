@@ -1,0 +1,21 @@
+---
+/** Small phone screens in a row, for footage too small to show large. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { screens: CollectionEntry<'projects'>['data']['screens'] }
+const { screens } = Astro.props;
+---
+<div class="screens">
+  {screens.map((screen) => (
+    <figure>
+      <Image src={screen.src} alt={screen.alt} widths={[408]} sizes="260px" />
+      <figcaption class="soft">{screen.caption}</figcaption>
+    </figure>
+  ))}
+</div>
+<style>
+  .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 16rem)); justify-content: space-between; gap: 2rem clamp(1rem, 2vw, 2rem); }
+  img { display: block; width: 100%; height: auto; border-radius: 1.4rem; border: .4rem solid #000; outline: 1px solid var(--line); }
+  figcaption { margin-top: .8rem; }
+  @media (max-width: 52rem) { .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; } }
+</style>

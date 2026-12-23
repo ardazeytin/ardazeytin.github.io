@@ -1,0 +1,52 @@
+---
+/** Official videos on YouTube. Nothing is loaded from YouTube until the visitor presses play. */
+import { texts } from '../i18n';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { videos: CollectionEntry<'projects'>['data']['videos']; tint: string }
+const { videos, tint } = Astro.props;
+const t = texts(Astro.currentLocale);
+---
+<div class="trailers" style={`--tint:${tint}`}>
+  {videos.map(({ id, title, by, still }) => (
+    <figure>
+      <a href={`https://www.youtube.com/watch?v=${id}`} data-video={id} data-title={title} class:list={[still && 'pictured']}>
+        {still && <Image src={still} alt="" widths={[480, 900]} sizes="(max-width: 52rem) 95vw, 33vw" />}
+        {!still && <span class="tall">{title}</span>}
+        <span class="play" aria-hidden="true"></span>
+        <span class="hint">{still && <span class="sr">{title}: </span>}{t('Play from YouTube', 'YouTube’dan oynat')}</span>
+      </a>
+      <figcaption class="soft">{still && <strong>{title}</strong>}{by}</figcaption>
+    </figure>
+  ))}
+</div>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-video]').forEach((link) => link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+    frame.title = link.dataset.title!;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    link.replaceWith(frame);
+    frame.focus();
+  }));
+</script>
+<style>
+  .trailers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: clamp(1rem, 1.6vw, 1.75rem); }
+  a, figure :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .5rem; }
+  figure :global(iframe) { display: block; background: #000; }
+  a { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1.1rem, 2vw, 2rem); text-decoration: none; background: linear-gradient(150deg, color-mix(in srgb, var(--tint) 58%, var(--room)), color-mix(in srgb, var(--tint) 14%, var(--room)) 70%); }
+  .pictured { justify-content: end; overflow: hidden; }
+  .pictured img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pictured .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  figcaption strong { display: block; color: var(--text); }
+  .tall { font-size: clamp(2.2rem, 3.8vw, 4.2rem); max-width: 8em; }
+  .play { position: absolute; right: clamp(1.1rem, 2vw, 2rem); bottom: clamp(1.1rem, 2vw, 2rem); width: 3.6rem; height: 3.6rem; border-radius: .4rem; background: var(--signal); }
+  .play::after { content: ''; position: absolute; left: 1.35rem; top: 1.05rem; border: .75rem solid transparent; border-left: 1.2rem solid var(--ink); border-right: 0; }
+  a:hover .play { background: var(--text); }
+  .hint { font-weight: 600; }
+  figcaption { margin-top: .6rem; }
+</style>

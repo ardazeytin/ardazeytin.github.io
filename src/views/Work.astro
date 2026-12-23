@@ -1,0 +1,67 @@
+---
+import { langOf, paths, texts } from '../i18n';
+import { getProjects } from '../projects';
+import Base from '../layouts/Base.astro';
+import Mosaic from '../components/Mosaic.astro';
+import { archive } from '../data/archive';
+const t = texts(Astro.currentLocale), to = paths(Astro.currentLocale), lang = langOf(Astro.currentLocale);
+const all = await getProjects(lang);
+const kindName = (kind: string) => t(kind, ({ All: 'Tümü', Mobile: 'Mobil' } as Record<string, string>)[kind] ?? kind);
+const kinds = ['All', ...(['VR', 'AR', 'Mobile', 'Web'] as const).filter((kind) => all.some((p) => p.data.kinds.includes(kind)))];
+const years = archive.map((item) => item.year).sort();
+---
+<Base title={t('Work', 'Projeler')} description={t('VR, AR, mobile and web projects by Unity engineer Arda Zeytin, including FitXR, Roald Amundsen’s House and Canoe VR.', 'Unity mühendisi Arda Zeytin’in VR, AR, mobil ve web projeleri: FitXR, Roald Amundsen’in Evi, Canoe VR ve daha fazlası.')} current="work">
+  <section class="wrap head">
+    <h1>{t('Work', 'Projeler')}</h1>
+    <div class="filters" role="group" aria-label={t('Filter projects', 'Projeleri filtrele')} data-filters hidden>
+      {kinds.map((kind, i) => <button type="button" data-kind={kind} aria-pressed={i === 0 ? 'true' : 'false'}>{kindName(kind)}</button>)}
+    </div>
+    <p class="count" role="status" data-status data-one={t('project', 'proje')} data-many={t('projects', 'proje')}></p>
+    <a class="button quiet reel" href="/media/film/showreel.mp4">{t('Watch the showreel (1 min)', 'Tanıtım filmini izle (1 dk)')}</a>
+  </section>
+  <div class="wrap"><Mosaic projects={all} heading="h2" /></div>
+  <section class="wrap section">
+    <h2>{t('Archive', 'Arşiv')}</h2>
+    <p class="soft lead">{t(`Student projects, prototypes and early apps, from ${years[0]} to ${years.at(-1)}.`, `Öğrenci projeleri, prototipler ve ilk uygulamalar, ${years[0]}–${years.at(-1)}.`)}</p>
+    <ul class="archive">
+      {archive.map((entry) => ({ ...entry, title: t(entry.title, entry.titleTr ?? entry.title), note: t(entry.note, entry.tr) })).map((item) => (
+        <li><span class="soft">{item.year}</span><strong>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</strong><span class="soft">{item.note}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-kinds]')];
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+  bar.hidden = false;
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const kind = button.dataset.kind!;
+    buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    items.forEach((item) => { item.hidden = kind !== 'All' && !item.dataset.kinds!.split(' ').includes(kind); });
+    const shown = items.filter((item) => !item.hidden).length;
+    status.textContent = `${shown} ${shown === 1 ? status.dataset.one : status.dataset.many}`;
+  }));
+</script>
+<style>
+  .head { padding-top: clamp(6rem, 9vw, 9rem); padding-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 2.5rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .filters[hidden] { display: none; }
+  .filters button { min-height: 2.75rem; padding: .3rem 1rem; border-radius: .4rem; font-weight: 600; }
+  .filters button:hover { background: var(--room-hi); }
+  .filters button[aria-pressed='true'] { background: var(--text); color: var(--ink); }
+  .reel { margin-left: auto; }
+  .count { color: var(--soft); line-height: 2.75rem; }
+  .lead { margin-top: 1rem; font-size: 1.2rem; }
+  .archive { list-style: none; margin-top: 2.5rem; }
+  .archive li { display: grid; grid-template-columns: 5rem 5fr 6fr; gap: 1rem; align-items: baseline; padding-block: .75rem .6rem; border-top: 1px solid var(--line); }
+  .archive strong { font: 680 1.75rem/1 var(--tall); }
+  @media (max-width: 52rem) {
+    .reel { margin-left: 0; } .count { order: 1; }
+    .filters { gap: 0; }
+    .filters button { padding-inline: .85rem; }
+    .archive li { grid-template-columns: 3.2rem 1fr; gap: .1rem .75rem; }
+    .archive li span:last-child { grid-column: 2; }
+  }
+</style>

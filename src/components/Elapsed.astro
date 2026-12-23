@@ -1,0 +1,16 @@
+---
+/** Time that keeps counting. Written at build time, then corrected in the browser, so it stays right between releases. */
+import { langOf } from '../i18n';
+import { lengthOf, yearsSince } from '../data/time';
+interface Props { since: string; as: 'years' | 'length' }
+const { since, as } = Astro.props;
+---
+<span data-since={since} data-as={as}>{as === 'years' ? yearsSince(since) : lengthOf(since, undefined, langOf(Astro.currentLocale))}</span>
+<script>
+  import { langOf } from '../i18n';
+  import { lengthOf, yearsSince } from '../data/time';
+  document.querySelectorAll<HTMLElement>('[data-since]').forEach((el) => {
+    const since = el.dataset.since!;
+    el.textContent = el.dataset.as === 'years' ? String(yearsSince(since)) : lengthOf(since, undefined, langOf(document.documentElement.lang));
+  });
+</script>

@@ -1,0 +1,30 @@
+---
+/** The 3D world behind the home page. Elements marked data-stop are the places its camera flies to. */
+import type { CollectionEntry } from 'astro:content';
+interface Props { projects: CollectionEntry<'projects'>[] }
+const stops = Astro.props.projects.map(({ data }) => ({ name: data.media, moving: data.moving, device: data.device, tint: data.tint }));
+---
+<canvas data-stage data-stops={JSON.stringify(stops)} aria-hidden="true"></canvas>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-stage]')!;
+  async function start() {
+    try {
+      const { createJourney } = await import('../scripts/journey');
+      await createJourney(canvas, [...document.querySelectorAll<HTMLElement>('[data-stop]')], JSON.parse(canvas.dataset.stops!));
+      document.documentElement.classList.add('flying');
+    } catch (error) {
+      /* No WebGL: the plain pictures stay in place. */
+      console.info('3D world unavailable', error);
+    }
+    // The other 3D views on the page wait for this, so the two do not compete.
+    canvas.dataset.settled = '';
+    dispatchEvent(new Event('stage-settled'));
+  }
+  if (document.readyState === 'complete') void start();
+  else addEventListener('load', () => void start(), { once: true });
+</script>
+<style>
+  canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; opacity: 0; transition: opacity .6s; }
+  :global(.flying) canvas { opacity: 1; }
+  @media print { canvas { display: none; } }
+</style>

@@ -1,0 +1,24 @@
+---
+/** A short silent clip that repeats while it is on screen, unless motion is paused. */
+interface Props { file: string; alt: string; caption: string; width: number; height: number }
+const { file, alt, caption, width, height } = Astro.props;
+---
+<figure>
+  <video data-loop muted loop playsinline preload="none" poster={`/media/loop/${file}.jpg`} width={width} height={height} aria-label={alt} style={`max-width:${width * 1.7}px`}><source src={`/media/loop/${file}.mp4`} type="video/mp4" /></video>
+  <figcaption class="soft">{caption}</figcaption>
+</figure>
+<script>
+  import { moving, onMotionChange } from '../scripts/motion';
+  const seen = new Set<HTMLVideoElement>(), clips = document.querySelectorAll<HTMLVideoElement>('[data-loop]');
+  const apply = () => clips.forEach((clip) => { if (moving() && seen.has(clip)) clip.play().catch(() => {}); else clip.pause(); });
+  const watch = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => { if (isIntersecting) seen.add(target as HTMLVideoElement); else seen.delete(target as HTMLVideoElement); });
+    apply();
+  }, { threshold: 0.25 });
+  clips.forEach((clip) => watch.observe(clip));
+  onMotionChange(apply);
+</script>
+<style>
+  video { display: block; width: 100%; height: auto; max-height: 85svh; object-fit: contain; border-radius: .5rem; background: #000; }
+  figcaption { margin-top: .6rem; }
+</style>
