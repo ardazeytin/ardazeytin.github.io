@@ -22,6 +22,7 @@ interface Device { group: THREE.Group; media: Media; extra?: Extra; ar?: ArScene
 export async function createJourney(canvas: HTMLCanvasElement, markers: HTMLElement[], stops: Stop[]) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.setClearColor('#17191c');
@@ -96,6 +97,17 @@ export async function createJourney(canvas: HTMLCanvasElement, markers: HTMLElem
     object.scale.setScalar(scale);
   }
 
+  /** On tall screens the opening group stands between the menu and the headline, however little room there is. */
+  const LOWEST = -0.3, HIGHEST = 2.6;
+  let foot = LOWEST, squeeze = 1;
+  const stand: typeof place = (object, stop, x, y, z, yaw, pitch, roll, scale) => place(object, stop, x * squeeze, foot + (y - LOWEST) * squeeze, z, yaw, pitch, roll, scale * squeeze);
+  function makeRoom() {
+    const h = canvas.clientHeight, half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * REACH, title = markers[0].querySelector('h1')!.getBoundingClientRect().top + scrollY;
+    const height = (px: number) => (1 - (2 * px) / h) * half;
+    foot = Math.max(LOWEST, height(title - 8));
+    squeeze = clamp((height(72) - foot) / (HIGHEST - LOWEST), 0.5, 1);
+  }
+
   /** A device waits under the ground and rises as the camera flies towards it. */
   const sunk = (stop: number, p: number) => (1 - smoothstep(p, stop - 0.8, stop - 0.3)) * -5.5;
 
@@ -112,11 +124,11 @@ export async function createJourney(canvas: HTMLCanvasElement, markers: HTMLElem
       const fit = extra?.reach ? 0.84 : 1, inward = extra?.reach ? 0.3 : 0;
       if (stop === 0 && ar) {
         if (wide) place(group, 0, -0.28, 0.74 + bob, -0.9, 0.1 + yaw * 0.4, 0.2 + pitch, 0, 0.32);
-        else place(group, 0, 0.88, 0.5 + bob, 0.1, -0.12 + yaw * 0.4, 0.2 + pitch, 0, 0.3);
+        else stand(group, 0, 0.88, 0.5 + bob, 0.1, -0.12 + yaw * 0.4, 0.2 + pitch, 0, 0.3);
       } else if (ar) place(group, stop, wide ? side * 1.6 : 0, (wide ? 0.35 : 1.3) + bob * 0.6, 0, side * (wide ? -0.16 : 0) + yaw * 0.4, 0.16 + pitch * 0.5, 0, wide ? 0.72 : 0.55);
       else if (stop === 0) {
         if (wide) place(group, 0, side < 0 ? -2.75 + inward : -0.2, 0.72 + bob, side < 0 ? -0.2 : -0.9, (side < 0 ? 0.34 : 0.12) + yaw, pitch, side * -0.05, (side < 0 ? 0.62 : 0.56) * fit);
-        else place(group, 0, side * (0.92 - inward * 0.6), (side < 0 ? 0.62 : 0.45) + bob, side < 0 ? 0 : -0.5, side * -0.3 + yaw, pitch, side * -0.06, 0.52 * fit);
+        else stand(group, 0, side * (0.92 - inward * 0.6), (side < 0 ? 0.62 : 0.45) + bob, side < 0 ? 0 : -0.5, side * -0.3 + yaw, pitch, side * -0.06, 0.52 * fit);
       } else if (kind === 'phone') place(group, stop, wide ? side * (1.45 - inward * 0.2) : 0, (wide ? 0.22 : 1.36) + bob, wide ? 0.3 : 0, side * -0.36 + yaw * 1.4 + Math.sin(t * 0.5) * 0.05, pitch, side * -0.04, (wide ? 1.02 : 0.66) * fit);
       else place(group, stop, wide ? side * 1.55 : 0, (wide ? 0.38 : 1.25) + bob * 0.6, 0, wide ? side * -0.24 + yaw * 0.6 : yaw * 0.5, pitch * 0.6, 0, wide ? 0.95 : 0.7);
       group.position.y += stop ? sunk(stop, p) : lifted(p);
@@ -130,7 +142,7 @@ export async function createJourney(canvas: HTMLCanvasElement, markers: HTMLElem
     const bob = Math.sin(t * 0.9) * 0.04;
     if (stop === 0) {
       if (wide) place(headset, 0, 2.55, 0.62 + bob, -0.1, -0.72 + eased.x * 0.2, 0.12 + eased.y * 0.1, 0.05, 0.66);
-      else place(headset, 0, 0.25, 2.05 + bob, -0.4, -0.55 + eased.x * 0.2, 0.32, 0.06, 0.5);
+      else stand(headset, 0, 0.25, 2.05 + bob, -0.4, -0.55 + eased.x * 0.2, 0.32, 0.06, 0.5);
       headset.position.y += lifted(p);
     } else {
       const side = devices.find((device) => device.stop === stop)!.side;
@@ -199,6 +211,7 @@ export async function createJourney(canvas: HTMLCanvasElement, markers: HTMLElem
     measure();
   }
   function measure() {
+    if (!wide) makeRoom();
     centres = markers.map((marker) => { const r = marker.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
     centres[0] = Math.min(centres[0], innerHeight / 2);
     // The world comes to rest when the page can scroll no further.

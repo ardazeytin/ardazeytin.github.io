@@ -44,7 +44,7 @@ export function windowView(element: HTMLElement, wake: () => void): View {
   }, { passive: true });
 
   return {
-    element, scene, camera: new THREE.PerspectiveCamera(), bleed: 0,
+    element, scene, camera: new THREE.PerspectiveCamera(), bleed: 0, picture: file.loaded,
     resize(width, height) {
       const box = width / height, picture = 16 / 9, wide = picture > box, { uCrop, uShift, uGrid } = uniforms;
       uCrop.value.set(wide ? box / picture : 1, wide ? 1 : picture / box);

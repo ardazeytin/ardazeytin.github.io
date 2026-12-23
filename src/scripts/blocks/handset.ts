@@ -22,7 +22,7 @@ export function handset(element: HTMLElement, wake: () => void): View {
   target.addEventListener('pointerleave', () => pointer.set(0, 0));
   let arrived = 0;
   return {
-    element, scene, camera, bleed: 0,
+    element, scene, camera, bleed: 0, picture: file.loaded,
     resize(width, height) {
       camera.aspect = width / height;
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));

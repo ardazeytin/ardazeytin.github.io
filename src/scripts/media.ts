@@ -18,14 +18,23 @@ export const lookInside = /* glsl */ `
     return pictureOf(map, uv + shift * (layer - 0.5));
   }`;
 
-export interface Media { map: THREE.IUniform<THREE.Texture | null>; ready: boolean; play(on: boolean): void }
+export interface Media { map: THREE.IUniform<THREE.Texture | null>; ready: boolean; loaded?: Promise<THREE.Texture>; play(on: boolean): void }
 
 /** A still that turns into its video the first time it plays. */
 export function loadMedia(name: string, moving: boolean, changed: () => void): Media {
   const media: Media = { map: { value: null }, ready: false, play };
   let video: HTMLVideoElement | undefined;
   const setup = (texture: THREE.Texture) => { texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter; return texture; };
-  media.map.value = setup(new THREE.TextureLoader().load(`/media/window/${name}.jpg`, () => { media.ready = true; changed(); }));
+  media.loaded = new Promise((resolve) => {
+    const still = setup(new THREE.TextureLoader().load(`/media/window/${name}.jpg`, async () => {
+      // Unpacked in the background, so that drawing it does not hold up the page.
+      await (still.image as HTMLImageElement).decode().catch(() => {});
+      media.ready = true;
+      resolve(still);
+      changed();
+    }, undefined, () => resolve(still)));
+    media.map.value = still;
+  });
   function play(on: boolean) {
     if (!moving) return;
     if (!on) { video?.pause(); return; }

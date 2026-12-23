@@ -36,6 +36,8 @@ export interface View {
   camera: THREE.PerspectiveCamera;
   /** Extra room round the element, as a share of its size, so loose blocks can spill over the edge. */
   bleed: number;
+  /** The main picture, once it is ready to draw. */
+  picture?: Promise<THREE.Texture>;
   resize(width: number, height: number): void;
   /** Returns true while it still has something to animate. */
   update(time: number, dt: number, still: boolean): boolean;
